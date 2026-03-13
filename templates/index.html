@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>云旅入乡野</title>
+    <link rel="icon" href="/static/images/22.png" type="image/png">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --text-dark: #2d3436;
+            --header-bg: linear-gradient(135deg, #4CAF50 0%, #2196F3 100%);
+        }
+
+        /* 基础样式 */
+        body {
+            font-family: '微软雅黑', sans-serif;
+            margin: 0;
+            background: #f8f9fa;
+        }
+
+        /* 动态导航栏 */
+        .main-nav {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 5%;
+            background: var(--header-bg);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.2);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            flex: 1;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* 主体布局 */
+        .container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+            padding: 2rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* 排行榜样式 */
+        .ranking {
+            width: 250px;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            margin-bottom: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .ranking::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #FF6B6B, #4ECDC4, #45B7D1, #FFA07A);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .ranking h2 {
+            margin-top: 0;
+            color: #2d3436;
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .destination-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .destination-list li {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .destination-list li:hover {
+            background: #f8f9fa;
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .destination-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        .rank {
+            font-size: 1.8rem;
+            font-weight: bold;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-right: 15px;
+            color: white;
+            background: linear-gradient(135deg, #FF6B6B, #FF8E8E);
+            box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+        }
+
+        .destination-list li:nth-child(2) .rank {
+            background: linear-gradient(135deg, #4ECDC4, #66D9E8);
+            box-shadow: 0 4px 15px rgba(78,205,196,0.3);
+        }
+
+        .destination-list li:nth-child(3) .rank {
+            background: linear-gradient(135deg, #45B7D1, #55C1FF);
+            box-shadow: 0 4px 15px rgba(69,183,209,0.3);
+        }
+
+        .destination-list li:nth-child(4) .rank {
+            background: linear-gradient(135deg, #FFA07A, #FFB997);
+            box-shadow: 0 4px 15px rgba(255,160,122,0.3);
+        }
+
+        .destination-list li:nth-child(5) .rank {
+            background: linear-gradient(135deg, #95E1D3, #A8E6CF);
+            box-shadow: 0 4px 15px rgba(149,225,211,0.3);
+        }
+
+        .destination-image {
+            width: 70px;
+            height: 70px;
+            border-radius: 10px;
+            object-fit: cover;
+            margin-right: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .destination-list li:hover .destination-image {
+            transform: scale(1.05);
+        }
+
+        .destination-info h3 {
+            margin: 0 0 8px 0;
+            color: #2d3436;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .destination-info p {
+            margin: 0;
+            color: #6c757d;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+        }
+
+        .destination-info p:last-child {
+            color: #FF6B6B;
+            font-weight: bold;
+        }
+
+        /* 筛选区域 */
+        .filter-section {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin: 2rem 0;
+            padding: 1rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .custom-select {
+            position: relative;
+            width: 250px;
+        }
+
+        .custom-select select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            appearance: none;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%234CAF50" width="18" height="18"><path d="M7 10l5 5 5-5z"/></svg>') no-repeat right 12px center;
+        }
+
+        /* 滑动容器 */
+        .slider-container {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .slider-content {
+            display: flex;
+            gap: 1.5rem;
+            transition: transform 0.3s ease-in-out;
+            width: max-content; /* 确保内容可以超出容器宽度 */
+        }
+
+        /* 民宿卡片 */
+        .homestay-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            min-width: 300px;
+            flex-shrink: 0;
+        }
+
+        .homestay-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+
+        .homestay-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .card-body {
+            padding: 1.2rem;
+        }
+
+        .card-body h3 {
+            margin: 0;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-body p {
+            margin: 0.5rem 0;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .price {
+            color: red;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .rating {
+            margin-bottom: 0.5rem;
+            color: gold;
+        }
+
+        .book-btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: var(--primary-color);
+            color: white;
+            text-align: center;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .book-btn:hover {
+            background: #3e8e41;
+        }
+
+        .amenities {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            float: right;
+        }
+
+        .amenities i {
+            color: #6c757d;
+            font-size: 1rem;
+        }
+
+        .action-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+        }
+
+        /* 农产品卡片 */
+        .product-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            transition: transform 0.3s;
+            min-width: 220px;
+            flex-shrink: 0;
+        }
+
+        .product-card:hover {
+            transform: scale(1.03);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        /* 自定义滑动条 */
+        .slider-track {
+            width: 100%;
+            height: 8px;
+            background-color: #ddd;
+            border-radius: 4px;
+            margin-top: 1rem;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .slider-thumb {
+            width: 20px;
+            height: 8px;
+            background-color: var(--primary-color);
+            border-radius: 4px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            cursor: grab;
+        }
+
+        /* 动画效果 */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 加载动画 */
+        .loader {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.9);
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        .mobile-menu-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="main-nav">
+        <div class="logo">云旅入乡野</div>
+        <ul class="nav-links">
+        <li><i class="fas fa-home"></i> <a href="/">首页</a></li>
+        <li><i class="fas fa-home"></i> <a href="111.html">民宿订购</a></li>
+        <li><i class="fas fa-shopping-basket"></i> <a href="112.html">农产品订购</a></li>
+        <li><i class="fas fa-newspaper"></i> <a href="/dynamic.html">动态</a></li>
+        <li><i class="fas fa-users"></i><a href="/story.html">关于我们</a></li>
+        <li><a href="/person.html"><i class="fas fa-user"></i>个人中心</a></li>
+        </ul>
+    </nav>
+
+    <!-- 加载动画 -->
+    <div class="loader">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="container">
+        <aside class="ranking">
+            <h2><i class="fas fa-trophy"></i> 热门目的地 TOP5</h2>
+            <ul class="destination-list">
+                <li data-id="1">
+                    <div class="rank">1</div>
+                    <img src="https://tr-osdcp.qunarzz.com/tr-osd-tr-manager/img/0bbe5225f797df477eadf7dcecab73bd.jpg" alt="丽江古城" class="destination-image">
+                    <div class="destination-info">
+                        <h3>丽江古城</h3>
+                        <p>综合评分: 9.5</p>
+                        <p>热度指数: 85%</p>
+                    </div>
+                </li>
+                <li data-id="2">
+                    <div class="rank">2</div>
+                    <img src="https://img1.qunarzz.com/travel/d6/1808/5e/c2d8c6b2c76af7b5.jpg" alt="阳朔遇龙河" class="destination-image">
+                    <div class="destination-info">
+                        <h3>遇龙河</h3>
+                        <p>综合评分: 9.2</p>
+                        <p>热度指数: 80%</p>
+                    </div>
+                </li>
+                <li data-id="3">
+                    <div class="rank">3</div>
+                    <img src="https://img95.699pic.com/photo/50136/6765.jpg_wh860.jpg" alt="故宫博物院" class="destination-image">
+                    <div class="destination-info">
+                        <h3>故宫博物院</h3>
+                        <p>综合评分: 9.5</p>
+                        <p>热度指数: 78%</p>
+                    </div>
+                </li>
+                <li data-id="4">
+                    <div class="rank">4</div>
+                    <img src="https://img.pconline.com.cn/images/upload/upc/tx/photoblog/1506/15/c14/8470044_8470044_1434364719615.jpg" alt="大理洱海" class="destination-image">
+                    <div class="destination-info">
+                        <h3>大理洱海</h3>
+                        <p>综合评分: 8.9</p>
+                        <p>热度指数: 75%</p>
+                    </div>
+                </li>
+                <li data-id="5">
+                    <div class="rank">5</div>
+                    <img src="https://tse1-mm.cn.bing.net/th/id/OIP-C.TPfav77RhAm1yPlO1z8lmwHaE7?rs=1&pid=ImgDetMain" alt="黄山云谷" class="destination-image">
+                    <div class="destination-info">
+                        <h3>黄山云谷</h3>
+                        <p>综合评分: 8.7</p>
+                        <p>热度指数: 70%</p>
+                    </div>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main>
+            <!-- 筛选区域 -->
+            <div class="filter-section fade-in">
+                <div class="custom-select">
+                    <select id="area-select">
+                       <optgroup label="云南省">
+    <option value="1">丽江古城</option>
+    <option value="2">大理古城</option>
+    <option value="3">西双版纳热带植物园</option>
+    <option value="4">石林风景区</option>
+    <option value="5">普达措国家公园</option>
+</optgroup>
+<optgroup label="北京市">
+    <option value="2">天安门广场</option>
+    <option value="3">颐和园</option>
+    <option value="4">八达岭长城</option>
+    <option value="5">北海公园</option>
+<optgroup label="天津市">
+    <option value="6">古文化街</option>
+    <option value="7">意式风情区</option>
+    <option value="8">天津之眼摩天轮</option>
+    <option value="9">瓷房子</option>
+    <option value="10">黄河道古玩城</option>
+</optgroup>
+<optgroup label="河北省">
+    <option value="11">承德避暑山庄</option>
+    <option value="12">秦皇岛北戴河</option>
+    <option value="13">正定隆兴寺</option>
+    <option value="14">崆山白云洞</option>
+    <option value="15">西柏坡</option>
+</optgroup>
+<optgroup label="山西省">
+    <option value="16">平遥古城</option>
+    <option value="17">乔家大院</option>
+    <option value="18">五台山</option>
+    <option value="19">云冈石窟</option>
+    <option value="20">绵山风景区</option>
+</optgroup>
+<optgroup label="内蒙古自治区">
+    <option value="21">呼伦贝尔草原</option>
+    <option value="22">阿尔山国家森林公园</option>
+    <option value="23">成吉思汗陵</option>
+    <option value="24">响沙湾</option>
+    <option value="25">康巴什新区</option>
+</optgroup>
+<optgroup label="辽宁省">
+    <option value="26">沈阳故宫</option>
+    <option value="27">大连老虎滩海洋公园</option>
+    <option value="28">千山景区</option>
+    <option value="29">锦州笔架山</option>
+    <option value="30">凤凰山</option>
+</optgroup>
+<optgroup label="吉林省">
+    <option value="31">长白山天池</option>
+    <option value="32">吉林雾凇岛</option>
+    <option value="33">净月潭国家森林公园</option>
+    <option value="34">高句丽王城遗址</option>
+    <option value="35">集安五女峰</option>
+</optgroup>
+<optgroup label="黑龙江省">
+    <option value="36">哈尔滨冰雪大世界</option>
+    <option value="37">亚布力滑雪场</option>
+    <option value="38">镜泊湖</option>
+    <option value="39">五大连池火山群</option>
+    <option value="40">雪乡</option>
+</optgroup>
+<optgroup label="上海市">
+    <option value="41">外滩</option>
+    <option value="42">东方明珠广播电视塔</option>
+    <option value="43">豫园</option>
+    <option value="44">上海迪士尼度假区</option>
+    <option value="45">新天地</option>
+</optgroup>
+<optgroup label="江苏省">
+    <option value="46">苏州古典园林（拙政园、留园等）</option>
+    <option value="47">南京夫子庙-秦淮河风光带</option>
+    <option value="48">扬州瘦西湖</option>
+    <option value="49">镇江西津渡古街</option>
+    <option value="50">连云港花果山</option>
+</optgroup>
+<optgroup label="浙江省">
+    <option value="51">杭州西湖</option>
+    <option value="52">千岛湖</option>
+    <option value="53">普陀山</option>
+    <option value="54">西塘古镇</option>
+    <option value="55">南浔古镇</option>
+</optgroup>
+<optgroup label="安徽省">
+    <option value="56">黄山云谷</option>
+    <option value="57">九华山</option>
+    <option value="58">天柱山</option>
+    <option value="59">牯牛降</option>
+    <option value="60">宏村</option>
+</optgroup>
+<optgroup label="福建省">
+    <option value="61">武夷山</option>
+    <option value="62">鼓浪屿</option>
+    <option value="63">泰宁丹霞地貌</option>
+    <option value="64">福建土楼（如永定土楼）</option>
+    <option value="65">南靖土楼群</option>
+</optgroup>
+<optgroup label="江西省">
+    <option value="66">庐山</option>
+    <option value="67">三清山</option>
+    <option value="68">龙虎山</option>
+    <option value="69">景德镇陶瓷博物馆</option>
+    <option value="70">井冈山</option>
+</optgroup>
+<optgroup label="山东省">
+    <option value="71">泰山</option>
+    <option value="72">曲阜三孔（孔庙、孔府、孔林）</option>
+    <option value="73">青岛崂山</option>
+    <option value="74">烟台蓬莱阁</option>
+    <option value="75">威海刘公岛</option>
+</optgroup>
+<optgroup label="河南省">
+    <option value="76">少林寺</option>
+    <option value="77">龙门石窟</option>
+    <option value="78">白马寺</option>
+    <option value="79">开封府</option>
+    <option value="80">清明上河园</option>
+</optgroup>
+<optgroup label="湖北省">
+    <option value="81">武汉黄鹤楼</option>
+    <option value="82">神农架自然保护区</option>
+    <option value="83">宜昌三峡</option>
+    <option value="84">武当山</option>
+    <option value="85">昭君故里</option>
+</optgroup>
+<optgroup label="湖南省">
+    <option value="86">张家界武陵源</option>
+    <option value="87">岳麓书院</option>
+    <option value="88">衡山</option>
+    <option value="89">崀山风景名胜区</option>
+    <option value="90">橘子洲头</option>
+</optgroup>
+<optgroup label="广东省">
+    <option value="91">广州塔</option>
+    <option value="92">白云山风景区</option>
+    <option value="93">深圳欢乐谷</option>
+    <option value="94">珠海长隆海洋王国</option>
+    <option value="95">开平碉楼文化旅游区</option>
+</optgroup>
+<optgroup label="广西壮族自治区">
+    <option value="96">桂林漓江</option>
+    <option value="97">阳朔西街</option>
+    <option value="98">德天跨国瀑布</option>
+    <option value="99">柳州龙潭公园</option>
+    <option value="100">桂平西山</option>
+</optgroup>
+<optgroup label="海南省">
+    <option value="101">三亚南山文化旅游区</option>
+    <option value="102">亚龙湾热带天堂森林公园</option>
+    <option value="103">海口骑楼老街</option>
+    <option value="104">分界洲岛</option>
+    <option value="105">博鳌亚洲论坛永久会址</option>
+</optgroup>
+<optgroup label="重庆市">
+    <option value="106">解放碑步行街</option>
+    <option value="107">磁器口古镇</option>
+    <option value="108">武隆喀斯特旅游区</option>
+    <option value="109">大足石刻</option>
+    <option value="110">四面山</option>
+</optgroup>
+<optgroup label="四川省">
+    <option value="111">九寨沟风景名胜区</option>
+    <option value="112">峨眉山景区</option>
+    <option value="113">成都大熊猫繁育研究基地</option>
+    <option value="114">青城山</option>
+    <option value="115">海螺沟冰川森林公园</option>
+</optgroup>
+<optgroup label="贵州省">
+    <option value="116">黄果树瀑布</option>
+    <option value="117">荔波小七孔</option>
+    <option value="118">西江千户苗寨</option>
+    <option value="119">遵义会议会址</option>
+    <option value="120">龙宫风景区</option>
+</optgroup>
+<optgroup label="西藏自治区">
+    <option value="126">布达拉宫</option>
+    <option value="127">纳木错湖</option>
+    <option value="128">珠穆朗玛峰大本营</option>
+    <option value="129">林芝桃花节</option>
+    <option value="130">山南桑耶寺</option>
+</optgroup>
+<optgroup label="陕西省">
+    <option value="131">秦始皇兵马俑博物馆</option>
+    <option value="132">华山</option>
+    <option value="133">大雁塔</option>
+    <option value="134">西安城墙</option>
+    <option value="135">法门寺</option>
+</optgroup>
+<optgroup label="甘肃省">
+    <option value="136">敦煌莫高窟</option>
+    <option value="137">嘉峪关关城</option>
+    <option value="138">鸣沙山月牙泉</option>
+    <option value="139">张掖丹霞国家地质公园</option>
+    <option value="140">天水麦积山石窟</option>
+</optgroup>
+<optgroup label="青海省">
+    <option value="141">青海湖</option>
+    <option value="142">茶卡盐湖</option>
+    <option value="143">塔尔寺</option>
+    <option value="144">可可西里自然保护区</option>
+    <option value="145">祁连山脉</option>
+</optgroup>
+<optgroup label="宁夏回族自治区">
+    <option value="146">沙坡头旅游景区</option>
+    <option value="147">西夏王陵</option>
+    <option value="148">镇北堡西部影视城</option>
+    <option value="149">中卫高庙保安寺</option>
+    <option value="150">六盘山</option>
+</optgroup>
+<optgroup label="新疆维吾尔自治区">
+    <option value="151">天池风景区</option>
+    <option value="152">喀纳斯湖</option>
+    <option value="153">火焰山</option>
+    <option value="154">葡萄沟</option>
+    <option value="155">帕米尔高原</option>
+</optgroup>
+                    </select>
+                </div>
+                <div class="current-area">
+                    <i class="fas fa-compass"></i> 当前选择：<span id="current-area">丽江古城</span>
+                </div>
+            </div>
+
+            <!-- 民宿推荐 -->
+            <section class="homestay-section">
+                <h2><i class="fas fa-house-user"></i> 精选民宿推荐</h2>
+                <div class="slider-container" id="homestay-slider-container">
+                    <div class="slider-content" id="homestay-grid"></div>
+                    <div class="slider-track" id="homestay-slider-track">
+                        <div class="slider-thumb" id="homestay-slider-thumb"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 农产品推荐 -->
+            <section class="farm-section">
+                <h2><i class="fas fa-carrot"></i> 在地好物推荐</h2>
+                <div class="slider-container" id="product-slider-container">
+                    <div class="slider-content" id="product-grid"></div>
+                    <div class="slider-track" id="product-slider-track">
+                        <div class="slider-thumb" id="product-slider-thumb"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+<script>
+    // 渲染函数
+    async function renderContent(areaId) {
+        const response = await fetch(`/api/data/${areaId}`);
+        const data = await response.json();
+
+        // 渲染民宿
+        const homestayGrid = document.getElementById('homestay-grid');
+        homestayGrid.innerHTML = (data.homestays || []).map(item => `
+            <div class="homestay-card fade-in">
+                <img class="homestay-image" src="${item.image}" alt="${item.name}">
+                <div class="card-body">
+                    <a href="${item.detailsUrl}" style="text-decoration: none; color: inherit;">
+                        <h3>${item.name}</h3>
+                    </a>
+                    <div class="rating">
+                        ${'<i class="fas fa-star" style="color: gold;"></i>'.repeat(Math.floor(item.rating))}
+                        ${item.rating % 1 ? '<i class="fas fa-star-half-alt" style="color: gold;"></i>' : ''}
+                    </div>
+                    <p>${item.description}</p>
+                    <div class="price">¥${item.price}/晚</div>
+                    <div class="action-row">
+                        <button class="book-btn" onclick="redirectToPayment()">立即预定</button>
+                        <div class="amenities">
+                            ${item.amenities.wifi ? '<i class="fas fa-wifi" title="Wi-Fi"></i>' : ''}
+                            ${item.amenities.parking ? '<i class="fas fa-parking" title="停车场"></i>' : ''}
+                            ${item.amenities.airConditioning ? '<i class="fas fa-snowflake" title="空调"></i>' : ''}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+
+        // 渲染农产品
+        const productGrid = document.getElementById('product-grid');
+        productGrid.innerHTML = (data.products || []).map(product => `
+            <div class="product-card fade-in">
+                <img class="product-image" src="${product.image}" alt="${product.name}">
+                <h4>${product.name}</h4>
+                <div class="price">¥${product.price}</div>
+                <button class="buy-btn" onclick="redirectToPayment()">
+                    <i class="fas fa-cart-plus"></i> 立即购买
+                </button>
+            </div>
+        `).join('');
+    }
+        // 初始化滑动条
+        function initSlider(sliderContainerId, sliderThumbId, sliderTrackId) {
+            const container = document.getElementById(sliderContainerId);
+            const thumb = document.getElementById(sliderThumbId);
+            const track = document.getElementById(sliderTrackId);
+            const content = container.querySelector('.slider-content');
+            let isDragging = false;
+
+        // 计算滑动条的最大位移
+        function getMaxTranslate() {
+            const containerWidth = container.offsetWidth;
+            const contentWidth = content.offsetWidth;
+            return Math.max(0, contentWidth - containerWidth);
+        }
+
+        // 更新滑动条的位置
+        function updateSliderPosition(xPos) {
+            const maxTranslate = getMaxTranslate();
+            const percent = xPos / container.offsetWidth;
+            const translateX = Math.min(maxTranslate, Math.max(0, percent * maxTranslate));
+
+            content.style.transform = `translateX(-${translateX}px)`;
+            thumb.style.left = `${Math.min(100, Math.max(0, xPos / container.offsetWidth * 100))}%`;
+        }
+
+        // 鼠标按下事件
+        thumb.addEventListener('mousedown', () => {
+            isDragging = true;
+        });
+
+        // 鼠标抬起事件
+        window.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+
+        // 鼠标移动事件
+        window.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                const rect = container.getBoundingClientRect();
+                const xPos = e.clientX - rect.left;
+                updateSliderPosition(xPos);
+            }
+        });
+
+        // 触摸事件支持
+        thumb.addEventListener('touchstart', () => {
+            isDragging = true;
+        });
+
+        window.addEventListener('touchend', () => {
+            isDragging = false;
+        });
+
+        track.addEventListener('touchmove', (e) => {
+            if (isDragging) {
+                const rect = container.getBoundingClientRect();
+                const xPos = e.touches[0].clientX - rect.left;
+                updateSliderPosition(xPos);
+            }
+        });
+    }
+
+    // 初始化两个滑动条
+    initSlider('homestay-slider-container', 'homestay-slider-thumb', 'homestay-slider-track');
+    initSlider('product-slider-container', 'product-slider-thumb', 'product-slider-track');
+
+    // 事件监听
+    document.getElementById('area-select').addEventListener('change', async function() {
+        const selectedOption = this.options[this.selectedIndex];
+        document.getElementById('current-area').textContent = selectedOption.text;
+        await renderContent(this.value);
+    });
+
+    // 为排行榜项添加点击事件监听器
+    const destinationListItems = document.querySelectorAll('.destination-list li');
+    destinationListItems.forEach(item => {
+        item.addEventListener('click', async function() {
+            const areaId = this.getAttribute('data-id');
+            const areaName = this.querySelector('h3').textContent;
+            document.getElementById('current-area').textContent = areaName;
+            await renderContent(areaId);
+        });
+    });
+
+    // 初始化加载
+    renderContent(1); // 默认加载丽江古城的数据
+
+    // 跳转到支付页面
+    function redirectToPayment() {
+        window.location.href = '/payment.html';
+    }
+</script>
+</body>
+</html>

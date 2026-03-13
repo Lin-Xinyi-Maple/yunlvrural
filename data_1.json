@@ -1,0 +1,69 @@
+{
+    "1": {
+        "homestays": [
+            {
+                "id": 1,
+                "name": "听山有缘民宿(丽江店)",
+                "description": "地处丽江政治文化中心区域，紧邻丽江古城",
+                "price": 610,
+                "rating": 4.8,
+                "image": "static/images/1.jpg",
+                "amenities": {
+                    "wifi": true,
+                    "parking": true,
+                    "airConditioning": true
+                },
+                "detailsUrl": "/222.html"
+            },
+            {
+                "id": 2,
+                "name": "乡村民宿",
+                "description": "位于乡村地区，环境优美，适合亲子出游。",
+                "price": 617,
+                "rating": 4.2,
+                "image": "static/images/2.jpg",
+                "amenities": {
+                    "wifi": true,
+                    "parking": false,
+                    "airConditioning": true
+                },
+                "detailsUrl": "https://example.com/details/1"
+            },
+            {
+                "id": 3,
+                "name": "云居民宿",
+                "description": "远离城市喧嚣，山清水秀",
+                "price": 680,
+                "rating": 3.9,
+                "image": "static/images/3.jpg",
+                "amenities": {
+                    "wifi": true,
+                    "parking": false,
+                    "airConditioning": true
+                },
+                "detailsUrl": "https://example.com/details/1"
+            }
+        ],
+        "products": [
+            {
+                "id": 101,
+                "name": "丽江粑粑",
+                "price": 20,
+                "image": "static/images/2-1.png"
+            },
+            {
+                "id": 102,
+                "name": "鲜花饼",
+                "price": 19.99,
+                "image": "static/images/2-2.png"
+            },
+            {
+                "id": 103,
+                "name": "云南红苹果",
+                "price": 12.80,
+                "image": "static/images/pingguo.jpeg"
+            }
+        ]
+    }
+}
+    

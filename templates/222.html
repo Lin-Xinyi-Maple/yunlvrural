@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>民宿详情</title>
+  <link rel="icon" href="/static/images/22.png" type="image/png">
+  <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #4CAF50;
+      --secondary-color: #2196F3;
+      --text-dark: #2d3436;
+      --header-bg: linear-gradient(135deg, #4CAF50 0%, #2196F3 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: '微软雅黑', sans-serif;
+      background: #f8f9fa;
+      color: var(--text-dark);
+      line-height: 1.6;
+    }
+
+    .main-nav {
+      display: flex;
+      justify-content: space-between;
+      padding: 1rem 5%;
+      background: var(--header-bg);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 15px rgba(0,0,0,0.2);
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .nav-links {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex: 1;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      transition: all 0.3s;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 5%;
+    }
+
+    .overview h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+    }
+
+    .overview h1::before {
+      content: "🏨";
+      margin-right: 10px;
+      font-size: 2rem;
+    }
+
+    .overview p {
+      font-size: 0.9rem;
+      color: #888;
+      margin-bottom: 25px;
+    }
+
+    .image-gallery {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .image-gallery .large-image {
+      height: 420px;
+      background-size: cover;
+      background-position: center;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    }
+
+    .image-gallery .small-images {
+      display: grid;
+      grid-template-rows: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .image-gallery .small-images img {
+      width: 100%;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 10px;
+      transition: transform 0.3s ease;
+    }
+
+    .image-gallery .small-images img:hover {
+      transform: scale(1.05);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .card {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+      text-align: center;
+      transition: transform 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #FF6B6B, #4ECDC4, #45B7D1, #FFA07A);
+      background-size: 400% 400%;
+      animation: gradient 15s ease infinite;
+    }
+
+    @keyframes gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+      color: var(--text-dark);
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    #rating-card {
+      background: #f0fff4;
+      color: var(--primary-color);
+    }
+
+    #rating-card h3 {
+      font-size: 1.5rem;
+      color: var(--primary-color);
+    }
+
+    #rating-card .stars {
+      font-size: 1.5rem;
+      color: gold;
+    }
+
+    #review-card {
+      background: #f8f9fa;
+      color: var(--text-dark);
+    }
+
+    #review-card h3 {
+      font-size: 1.5rem;
+      color: var(--primary-color);
+    }
+
+    #services-card {
+      background: #f0fff4;
+      color: var(--primary-color);
+    }
+
+    #services-card ul {
+      list-style: none;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    #services-card li {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.9rem;
+      color: var(--primary-color);
+    }
+
+    .distance-info {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .distance-info div {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .distance-info div i {
+      font-size: 1.5rem;
+      color: var(--primary-color);
+    }
+
+    .room-search {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+      align-items: center;
+    }
+
+    .room-search input,
+    .room-search button {
+      padding: 12px;
+      border: 2px solid var(--primary-color);
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    .room-search input:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+    }
+
+    .room-search button {
+      background-color: var(--primary-color);
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+    }
+
+    .room-search button:hover {
+      background-color: #3e8e41;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+    }
+
+    .room-table {
+      margin-top: 20px;
+      border-collapse: collapse;
+      width: 100%;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    }
+
+    .room-table th,
+    .room-table td {
+      border: 1px solid #e0e0e0;
+      padding: 15px;
+      text-align: left;
+    }
+
+    .room-table th {
+      background-color: var(--primary-color);
+      color: white;
+      font-weight: bold;
+    }
+
+    .room-table img {
+      width: 80px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .room-table button {
+      background-color: var(--primary-color);
+      color: #fff;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .room-table button:hover {
+      background-color: #3e8e41;
+      transform: translateY(-2px);
+    }
+
+    #facilities ul {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+    }
+
+    #facilities li {
+      background-color: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    #facilities li:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    }
+
+    #facilities li i {
+      font-size: 1.5rem;
+      color: var(--primary-color);
+    }
+
+    #reviews {
+      margin-top: 20px;
+    }
+
+    #reviews .summary {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    #reviews .summary .overall-rating {
+      background: #f0fff4;
+      padding: 20px;
+      border-radius: 15px;
+      flex: 1;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    #reviews .summary .overall-rating h3 {
+      font-size: 1.8rem;
+      color: var(--primary-color);
+    }
+
+    #reviews .summary .bar-chart {
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      flex: 1;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    #reviews .user-reviews {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    #reviews .user-review {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.3s ease;
+    }
+
+    #reviews .user-review:hover {
+      transform: translateX(5px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    }
+
+    #reviews .user-review h4 {
+      color: var(--primary-color);
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .rating-text {
+      font-size: 2rem;
+      font-weight: bold;
+      color: gold;
+    }
+
+    .ai-analysis-btn {
+      background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 15px;
+      margin-left: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+    .ai-analysis-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+    }
+    .ai-analysis-btn:hover::before {
+      left: 100%;
+    }
+    .ai-analysis-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(76, 175, 80, 0.6);
+    }
+    .ai-analysis-btn:active {
+      transform: translateY(0);
+    }
+    .ai-analysis-btn i {
+      margin-right: 8px;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .image-gallery {
+        grid-template-columns: 1fr;
+      }
+
+      #reviews .summary {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="main-nav">
+    <div class="logo">云旅入乡野</div>
+    <ul class="nav-links">
+      <li><a href="/"><i class="fas fa-home"></i> 首页</a></li>
+      <li><a href="#overview"><i class="fas fa-eye"></i> 概览</a></li>
+      <li><a href="#rooms"><i class="fas fa-bed"></i> 房型&价格</a></li>
+      <li><a href="#facilities"><i class="fas fa-concierge-bell"></i> 设施及服务</a></li>
+      <li><a href="#reviews"><i class="fas fa-star"></i> 用户评价</a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <section id="overview" class="overview fade-in">
+      <h1 id="hotel-name"></h1>
+      <p id="hotel-description"></p>
+      <div class="image-gallery">
+        <div class="large-image" id="large-image"></div>
+        <div class="small-images" id="small-images"></div>
+      </div>
+      <div class="cards">
+        <div class="card" id="rating-card">
+          <h3><i class="fas fa-star"></i> 评分</h3>
+          <p class="rating-text" id="rating-text"></p>
+          <p class="stars" id="rating-stars"></p>
+          <p id="rating"></p>
+        </div>
+        <div class="card" id="review-card">
+          <h3><i class="fas fa-comments"></i> 用户评价</h3>
+          <p id="user-review"></p>
+        </div>
+        <div class="card" id="services-card">
+          <h3><i class="fas fa-concierge-bell"></i> 服务与设施</h3>
+          <ul id="services-list"></ul>
+        </div>
+      </div>
+      <div class="distance-info fade-in">
+        <h3><i class="fas fa-map-marker-alt"></i> 距离信息</h3>
+        <div><i class="fas fa-plane"></i><span>机场：20km</span></div>
+        <div><i class="fas fa-train"></i><span>高铁站：10km</span></div>
+        <div><i class="fas fa-subway"></i><span>地铁站：2km</span></div>
+        <div><i class="fas fa-landmark"></i><span>丽江古城：5km</span></div>
+      </div>
+      <div style="text-align: center; margin-top: 20px;">
+        <button class="ai-analysis-btn" onclick="analyzeHomestay()">
+          <i class="fas fa-shield-alt"></i>AI监管分析
+        </button>
+      </div>
+    </section>
+
+    <section id="rooms" class="fade-in">
+      <h2><i class="fas fa-bed"></i> 具体房型&价格</h2>
+      <div class="room-search">
+        <input type="date" id="check-in-date" placeholder="入住时间">
+        <input type="date" id="check-out-date" placeholder="退房时间">
+        <button onclick="searchRooms()"><i class="fas fa-search"></i> 搜索</button>
+      </div>
+      <table class="room-table" id="room-table">
+        <thead>
+          <tr>
+            <th>房型图片</th>
+            <th>房型名称</th>
+            <th>摘要</th>
+            <th>可住人数</th>
+            <th>价格</th>
+          </tr>
+        </thead>
+        <tbody id="room-list">
+        </tbody>
+      </table>
+    </section>
+
+    <section id="facilities" class="fade-in">
+      <h2><i class="fas fa-building"></i> 设施及服务</h2>
+      <ul id="facility-list"></ul>
+    </section>
+
+    <section id="reviews" class="fade-in">
+      <h2><i class="fas fa-star"></i> 用户评价</h2>
+      <div class="summary">
+        <div class="overall-rating">
+          <h3>总体评分</h3>
+          <p class="rating-text" id="overall-rating-text"></p>
+          <p class="stars" id="overall-rating-stars"></p>
+          <p id="overall-rating"></p>
+        </div>
+        <div class="bar-chart">
+          <h3>细分评分</h3>
+          <canvas id="barChart" width="300" height="200"></canvas>
+        </div>
+      </div>
+      <div class="user-reviews">
+        <h3><i class="fas fa-comments"></i> 用户评论</h3>
+        <div id="user-reviews"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const hotelData = {
+      name: "听山有缘民宿（丽江店）",
+      description: "开业时间：2023年 | 地址：丽江古城区下八河东路47号| 简介：安静温馨，环境优美。",
+      merchantIp: "192.168.1.100",
+      images: {
+        large: "static/images/minsu1.png"
+      },
+      rating: 4.4,
+      review: "房间很干净，服务态度非常好！",
+      services: ["WiFi", "浴缸", "空调", "洗衣机", "停车场", "游泳池"],
+      distances: "机场：20km | 高铁站：10km | 地铁站：2km ",
+      rooms: [
+        { image: "https://ak-d.tripcdn.com/images/1mc5x12000cnvzytv2151_R_400_200_R5.webp", name: "三室一厅套房一", summary: "含早餐，不可取消，有WiFi，有洗漱用品，无空调", capacity: 6, price: "¥212" },
+        { image: "https://ak-d.tripcdn.com/images/1mc4g12000cnw1sn02EBC_R_400_200_R5.webp", name: "三室一厅套房二", summary: "不含早餐，可取消，无WiFi，有洗漱用品，有空调", capacity: 6, price: "¥354" },
+        { image: "https://ak-d.tripcdn.com/images/1mc0k12000cnw3lpsACD0_R_400_200_R5.webp", name: "三室一厅套房三", summary: "含早餐，可取消，有WiFi，有洗漱用品，有空调", capacity: 4, price: "¥360" }
+      ],
+      facilities: ["健身房", "餐厅", "会议室", "商务中心","游泳池"],
+      userReviews: [
+        { rating: 5, comment: "非常满意，下次还会再来！", ip: "110.120.130.140" },
+        { rating: 4, comment: "整体不错，但早餐种类较少。", ip: "210.220.230.240" },
+        { rating: 4.3, comment: "离丽江古城非常近，开车只要几分钟，小区环境不错，三个卧室两个卫生间住的非常满意，自驾去千古情和玉龙雪山都很方便", ip: "192.168.1.100" },
+        { rating: 4.5, comment: "来了好几次都是住这 干净 卫生 安静 离古城也近 而且停车特别方便 房东人也特别好 还有个阳台 晚上三五好友小坐吹风特别惬意舒服", ip: "192.168.1.100" },
+        { rating: 5, comment: "房东人真的太好了，强烈推荐！", ip: "192.168.1.100" }
+      ]
+    };
+
+    document.getElementById("hotel-name").innerText = hotelData.name;
+    document.getElementById("hotel-description").innerText = hotelData.description;
+    document.getElementById("large-image").style.backgroundImage = `url(${hotelData.images.large})`;
+
+    document.getElementById("rating-text").innerText = `评分: ${hotelData.rating.toFixed(1)}`;
+    document.getElementById("rating").innerText = hotelData.rating >= 4.5 ? "非常满意" : (hotelData.rating >= 3.5 ? "满意" : "一般");
+
+    function generateStars(rating) {
+      const fullStar = "⭐";
+      const halfStar = "⭐";
+      const emptyStar = "☆";
+      let stars = "";
+      const roundedRating = Math.round(rating * 2) / 2;
+      for (let i = 0; i < 5; i++) {
+        if (roundedRating > i + 0.5) {
+          stars += fullStar;
+        } else if (roundedRating === i + 0.5) {
+          stars += halfStar;
+        } else {
+          stars += emptyStar;
+        }
+      }
+      return stars;
+    }
+
+    document.getElementById("rating-stars").innerHTML = generateStars(hotelData.rating);
+
+    document.getElementById("user-review").innerText = hotelData.review;
+
+    const servicesList = document.getElementById("services-list");
+    hotelData.services.forEach(service => {
+      const li = document.createElement("li");
+      li.innerHTML = `<i class="icon">${getServiceIcon(service)}</i> ${service}`;
+      servicesList.appendChild(li);
+    });
+
+    function getServiceIcon(service) {
+      switch (service) {
+        case "WiFi": return "📶";
+        case "浴缸": return "🛁";
+        case "空调": return "❄️";
+        case "洗衣机": return "🧺";
+        case "停车场": return "🚗";
+        case "游泳池": return "🏊‍♂️";
+        default: return "⚙️";
+      }
+    }
+
+    const roomList = document.getElementById("room-list");
+    hotelData.rooms.forEach(room => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td><img src="${room.image}" alt="${room.name}"></td>
+        <td>${room.name}</td>
+        <td>${getRoomSummaryIcons(room.summary)}</td>
+        <td>${"👤".repeat(room.capacity)}</td>
+        <td>${room.price} <button onclick="bookRoom('${room.name}')"><i class="fas fa-calendar-check"></i> 预定</button></td>
+      `;
+      roomList.appendChild(row);
+    });
+
+    function getRoomSummaryIcons(summary) {
+      return summary
+        .replace("含早餐", "🍳 含早餐")
+        .replace("不可取消", "🚫 不可取消")
+        .replace("有WiFi", "📶 有WiFi");
+    }
+
+    const facilityList = document.getElementById("facility-list");
+    hotelData.facilities.forEach(facility => {
+      const li = document.createElement("li");
+      li.innerHTML = `<i class="icon">${getFacilityIcon(facility)}</i> ${facility}`;
+      facilityList.appendChild(li);
+    });
+
+    function getFacilityIcon(facility) {
+      switch (facility) {
+        case "健身房": return "💪";
+        case "餐厅": return "🍽️";
+        case "会议室": return "👥";
+        case "商务中心": return "💼";
+        case "游泳池": return "🏊‍♂️";
+        default: return "⚙️";
+      }
+    }
+
+    const userReviews = document.getElementById("user-reviews");
+    hotelData.userReviews.forEach(review => {
+      const div = document.createElement("div");
+      div.classList.add("user-review");
+      div.innerHTML = `
+        <h4>评分：${review.rating}/5 ⭐</h4>
+        <p>${review.comment}</p>
+      `;
+      userReviews.appendChild(div);
+    });
+
+    document.getElementById("overall-rating-text").innerText = `4.2`;
+    document.getElementById("overall-rating-stars").innerHTML = generateStars(4.2);
+    document.getElementById("overall-rating").innerText = "非常满意";
+
+    const barCtx = document.getElementById("barChart").getContext("2d");
+    const barChart = new Chart(barCtx, {
+      type: "bar",
+      data: {
+        labels: ["环境", "卫生", "服务", "设施"],
+        datasets: [{
+          label: "评分",
+          data: [4.3, 4.2, 3.9, 4.5],
+          backgroundColor: "rgba(76, 175, 80, 0.2)",
+          borderColor: "rgba(76, 175, 80, 1)",
+          borderWidth: 2
+        }]
+      },
+      options: {
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 5
+          }
+        }
+      }
+    });
+
+    function searchRooms() {
+      const checkInDate = document.getElementById("check-in-date").value;
+      const checkOutDate = document.getElementById("check-out-date").value;
+      alert(`搜索结果：入住时间 ${checkInDate}，退房时间 ${checkOutDate}`);
+    }
+
+    function bookRoom(roomName) {
+      alert(`您已预定 ${roomName}，跳转到支付页面...`);
+      window.location.href = "payment.html";
+    }
+
+    function analyzeHomestay() {
+      const analysisData = {
+        name: hotelData.name,
+        merchantIp: hotelData.merchantIp,
+        price: {
+          current: hotelData.rooms.length > 0 ? parseFloat(hotelData.rooms[0].price.replace(/[¥,]/g, '')) : 0,
+          original: hotelData.rooms.length > 1 ? parseFloat(hotelData.rooms[1].price.replace(/[¥,]/g, '')) : (hotelData.rooms.length > 0 ? parseFloat(hotelData.rooms[0].price.replace(/[¥,]/g, '')) : 0)
+        },
+        description: hotelData.description,
+        origin: "丽江古城区",
+        features: hotelData.services,
+        reviews: hotelData.userReviews.map(r => ({
+          comment: r.comment,
+          ip: r.ip
+        }))
+      };
+      
+      localStorage.setItem('analysisData', JSON.stringify(analysisData));
+      window.location.href = '/analysis.html';
+    }
+  </script>
+</body>
+</html>

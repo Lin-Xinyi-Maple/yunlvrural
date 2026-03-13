@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅行记录 - 云旅入乡野</title>
+    <link rel="icon" href="/static/images/22.png" type="image/png">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script type="text/javascript" src="https://api.map.baidu.com/api?v=3.0&ak=8XWQcMqRLfRdbuI9OE4AgwFULLdGp4qC"></script>
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --text-dark: #2d3436;
+            --header-bg: linear-gradient(135deg, #4CAF50 0%, #2196F3 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: '微软雅黑', sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+
+        .main-nav {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 5%;
+            background: var(--header-bg);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.2);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            flex: 1;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 5%;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .page-title i {
+            color: var(--primary-color);
+        }
+
+        .back-btn {
+            padding: 0.8rem 1.5rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background: #3e8e41;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+        }
+
+        .map-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            overflow: hidden;
+        }
+
+        .map-header {
+            padding: 1rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        #map {
+            width: 100%;
+            height: 700px;
+            background-color: #000;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+
+        .stats-title {
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stats-title i {
+            color: var(--primary-color);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+        }
+
+        .places-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .places-header {
+            padding: 1rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .places-list {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 400px;
+        }
+
+        .place-item {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .place-item:hover {
+            background: #f8f9fa;
+        }
+
+        .place-item:last-child {
+            border-bottom: none;
+        }
+
+        .place-marker {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .place-info h4 {
+            color: var(--text-dark);
+            margin-bottom: 0.3rem;
+        }
+
+        .place-info p {
+            color: #6c757d;
+            font-size: 0.85rem;
+        }
+
+        .place-date {
+            color: #6c757d;
+            font-size: 0.8rem;
+            margin-left: auto;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.5rem;
+        }
+
+        .magnet-btn {
+            padding: 4px 10px;
+            background: #ff9800;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .magnet-btn:hover {
+            background: #f57c00;
+            transform: scale(1.05);
+        }
+
+        .magnet-btn i {
+            margin-right: 3px;
+        }
+
+        .BMap_cpyCtrl {
+            display: none !important;
+        }
+
+        .anchorBL {
+            display: none !important;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .stats-card, .places-card {
+                flex: 1;
+                min-width: 280px;
+            }
+
+            #map {
+                height: 450px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            .page-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .sidebar {
+                flex-direction: column;
+            }
+
+            .stats-card, .places-card {
+                min-width: 100%;
+            }
+
+            #map {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="main-nav">
+        <div class="logo">云旅入乡野</div>
+        <ul class="nav-links">
+            <li><i class="fas fa-home"></i> <a href="/">首页</a></li>
+            <li><i class="fas fa-home"></i> <a href="111.html">民宿订购</a></li>
+            <li><i class="fas fa-shopping-basket"></i> <a href="112.html">农产品订购</a></li>
+            <li><i class="fas fa-newspaper"></i> <a href="/dynamic.html">动态</a></li>
+            <li><i class="fas fa-users"></i><a href="/story.html">关于我们</a></li>
+            <li><a href="/person.html"><i class="fas fa-user"></i>个人中心</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">
+                <i class="fas fa-map-marked-alt"></i>
+                我的旅行记录
+            </h1>
+            <a href="person.html" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                返回个人中心
+            </a>
+        </div>
+
+        <div class="main-content">
+            <div class="map-container">
+                <div class="map-header">
+                    <i class="fas fa-globe-asia"></i>
+                    <span>足迹地图</span>
+                </div>
+                <div id="map"></div>
+            </div>
+
+            <div class="sidebar">
+                <div class="stats-card">
+                    <h3 class="stats-title">
+                        <i class="fas fa-chart-bar"></i>
+                        旅行统计
+                    </h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalPlaces">8</div>
+                            <div class="stat-label">去过的地方</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalCities">6</div>
+                            <div class="stat-label">城市数量</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalProvinces">5</div>
+                            <div class="stat-label">省份/直辖市</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalDays">32</div>
+                            <div class="stat-label">旅行天数</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="places-card">
+                    <div class="places-header">
+                        <i class="fas fa-list-ul"></i>
+                        <span>足迹列表</span>
+                    </div>
+                    <div class="places-list" id="placesList">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var travelRecords = [
+            {
+                id: 1,
+                name: "故宫博物院",
+                city: "北京",
+                province: "北京",
+                date: "2024-05-15",
+                lng: 116.397428,
+                lat: 39.90923,
+                description: "感受千年皇家文化"
+            },
+            {
+                id: 2,
+                name: "西湖",
+                city: "杭州",
+                province: "浙江",
+                date: "2024-04-20",
+                lng: 120.148732,
+                lat: 30.242489,
+                description: "断桥残雪，苏堤春晓"
+            },
+            {
+                id: 3,
+                name: "外滩",
+                city: "上海",
+                province: "上海",
+                date: "2024-03-10",
+                lng: 121.490317,
+                lat: 31.245411,
+                description: "东方明珠，浦江夜景"
+            },
+            {
+                id: 4,
+                name: "兵马俑",
+                city: "西安",
+                province: "陕西",
+                date: "2024-02-28",
+                lng: 109.278418,
+                lat: 34.384356,
+                description: "世界第八大奇迹"
+            },
+            {
+                id: 5,
+                name: "洱海",
+                city: "大理",
+                province: "云南",
+                date: "2024-01-15",
+                lng: 100.185238,
+                lat: 25.783143,
+                description: "风花雪月，苍山洱海"
+            },
+            {
+                id: 6,
+                name: "宽窄巷子",
+                city: "成都",
+                province: "四川",
+                date: "2023-12-20",
+                lng: 104.061902,
+                lat: 30.67186,
+                description: "巴蜀文化，悠闲生活"
+            },
+            {
+                id: 7,
+                name: "鼓浪屿",
+                city: "厦门",
+                province: "福建",
+                date: "2023-11-08",
+                lng: 118.069326,
+                lat: 24.447787,
+                description: "钢琴之岛，文艺小资"
+            },
+            {
+                id: 8,
+                name: "长城",
+                city: "北京",
+                province: "北京",
+                date: "2023-10-01",
+                lng: 116.570069,
+                lat: 40.431658,
+                description: "不到长城非好汉"
+            }
+        ];
+
+        var map;
+
+        function initMap() {
+            map = new BMap.Map("map");
+            var point = new BMap.Point(104.065735, 35.738029);
+            map.centerAndZoom(point, 5);
+
+            // 使用更可靠的 V2 样式设置黑色调主题
+            map.setMapStyleV2({     
+                styleId: '45971f4d9f35314979f47a6d888e4046' // 这是一个典型的深色风格ID，或者可以使用 styleJson
+            });
+
+            // 如果上面的 styleId 无效，备用方案是直接设置 styleJson
+            var darkStyle = [
+                {
+                    "featureType": "land",
+                    "elementType": "geometry",
+                    "stylers": {
+                        "color": "#212121"
+                    }
+                },
+                {
+                    "featureType": "building",
+                    "elementType": "geometry",
+                    "stylers": {
+                        "color": "#2b2b2b"
+                    }
+                },
+                {
+                    "featureType": "highway",
+                    "elementType": "geometry",
+                    "stylers": {
+                        "color": "#333333"
+                    }
+                },
+                {
+                    "featureType": "water",
+                    "elementType": "geometry",
+                    "stylers": {
+                        "color": "#111111"
+                    }
+                },
+                {
+                    "featureType": "green",
+                    "elementType": "geometry",
+                    "stylers": {
+                        "color": "#1b1b1b"
+                    }
+                },
+                {
+                    "featureType": "all",
+                    "elementType": "labels.text.fill",
+                    "stylers": {
+                        "color": "#858585"
+                    }
+                },
+                {
+                    "featureType": "all",
+                    "elementType": "labels.text.stroke",
+                    "stylers": {
+                        "color": "#000000"
+                    }
+                }
+            ];
+            map.setMapStyle({styleJson: darkStyle});
+
+            map.enableScrollWheelZoom(true);
+            map.addControl(new BMap.NavigationControl());
+            map.addControl(new BMap.ScaleControl());
+
+            addTravelMarkers();
+            highlightProvinces();
+            renderPlacesList();
+        }
+
+        function highlightProvinces() {
+            // 获取去过的唯一省份
+            var provinces = [...new Set(travelRecords.map(record => record.province))];
+            
+            provinces.forEach(function(provinceName) {
+                var bdary = new BMap.Boundary();
+                bdary.get(provinceName, function(rs) {
+                    var count = rs.boundaries.length;
+                    if (count === 0) {
+                        console.error('未能获取省份边界：' + provinceName);
+                        return;
+                    }
+                    for (var i = 0; i < count; i++) {
+                        var ply = new BMap.Polygon(rs.boundaries[i], {
+                            strokeWeight: 2,
+                            strokeColor: "#4CAF50",
+                            fillColor: "#4CAF50",
+                            fillOpacity: 0.2
+                        });
+                        map.addOverlay(ply);
+                    }
+                });
+            });
+        }
+
+        function addTravelMarkers() {
+            var points = [];
+
+            travelRecords.forEach(function(record, index) {
+                var point = new BMap.Point(record.lng, record.lat);
+                points.push(point);
+
+                var marker = new BMap.Marker(point);
+                map.addOverlay(marker);
+
+                var label = new BMap.Label((index + 1).toString(), {
+                    offset: new BMap.Size(5, 5)
+                });
+                label.setStyle({
+                    color: "#fff",
+                    fontSize: "12px",
+                    backgroundColor: "transparent",
+                    border: "none",
+                    fontWeight: "bold"
+                });
+                marker.setLabel(label);
+
+                var infoWindow = new BMap.InfoWindow(
+                    '<div style="padding:10px;min-width:200px;">' +
+                    '<h4 style="margin:0 0 8px 0;color:#2d3436;font-size:16px;">' + record.name + '</h4>' +
+                    '<p style="margin:0 0 5px 0;color:#6c757d;font-size:13px;"><i class="fas fa-map-marker-alt" style="color:#4CAF50;margin-right:5px;"></i>' + record.city + ', ' + record.province + '</p>' +
+                    '<p style="margin:0 0 5px 0;color:#6c757d;font-size:13px;"><i class="fas fa-calendar" style="color:#4CAF50;margin-right:5px;"></i>' + record.date + '</p>' +
+                    '<p style="margin:0;color:#6c757d;font-size:13px;"><i class="fas fa-comment" style="color:#4CAF50;margin-right:5px;"></i>' + record.description + '</p>' +
+                    '</div>'
+                );
+
+                marker.addEventListener("click", function() {
+                    map.openInfoWindow(infoWindow, point);
+                });
+            });
+
+            if (points.length > 0) {
+                var viewport = map.getViewport(points);
+                map.centerAndZoom(viewport.center, viewport.zoom);
+            }
+        }
+
+        function renderPlacesList() {
+            var listContainer = document.getElementById('placesList');
+            var html = '';
+
+            travelRecords.forEach(function(record, index) {
+                html += '<div class="place-item" onclick="focusPlace(' + index + ')">' +
+                    '<div class="place-marker">' + (index + 1) + '</div>' +
+                    '<div class="place-info">' +
+                    '<h4>' + record.name + '</h4>' +
+                    '<p>' + record.city + ', ' + record.province + '</p>' +
+                    '</div>' +
+                    '<div class="place-date">' + 
+                    '<div>' + record.date + '</div>' +
+                    '<button class="magnet-btn" onclick="claimMagnet(event, \'' + record.name + '\')">' +
+                    '<i class="fas fa-gift"></i> 领冰箱贴' +
+                    '</button>' +
+                    '</div>' +
+                    '</div>';
+            });
+
+            listContainer.innerHTML = html;
+        }
+
+        function claimMagnet(event, placeName) {
+            event.stopPropagation(); // 防止触发列表项的点击事件
+            alert('恭喜你！我们已收到您的申请，平台将为您免费邮寄“' + placeName + '”主题的精美冰箱贴。请在个人中心确认您的收货地址。');
+        }
+
+        function focusPlace(index) {
+            var record = travelRecords[index];
+            var point = new BMap.Point(record.lng, record.lat);
+            map.centerAndZoom(point, 12);
+
+            var markers = map.getOverlays();
+            for (var i = 0; i < markers.length; i++) {
+                if (markers[i] instanceof BMap.Marker) {
+                    var markerPoint = markers[i].getPosition();
+                    if (Math.abs(markerPoint.lng - record.lng) < 0.001 && 
+                        Math.abs(markerPoint.lat - record.lat) < 0.001) {
+                        var infoWindow = new BMap.InfoWindow(
+                            '<div style="padding:10px;min-width:200px;">' +
+                            '<h4 style="margin:0 0 8px 0;color:#2d3436;font-size:16px;">' + record.name + '</h4>' +
+                            '<p style="margin:0 0 5px 0;color:#6c757d;font-size:13px;"><i class="fas fa-map-marker-alt" style="color:#4CAF50;margin-right:5px;"></i>' + record.city + ', ' + record.province + '</p>' +
+                            '<p style="margin:0 0 5px 0;color:#6c757d;font-size:13px;"><i class="fas fa-calendar" style="color:#4CAF50;margin-right:5px;"></i>' + record.date + '</p>' +
+                            '<p style="margin:0;color:#6c757d;font-size:13px;"><i class="fas fa-comment" style="color:#4CAF50;margin-right:5px;"></i>' + record.description + '</p>' +
+                            '</div>'
+                        );
+                        map.openInfoWindow(infoWindow, point);
+                        break;
+                    }
+                }
+            }
+        }
+
+        window.onload = initMap;
+    </script>
+</body>
+</html>

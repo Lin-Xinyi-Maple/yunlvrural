@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 云旅入乡野</title>
+    <link rel="icon" href="/static/images/22.png" type="image/png">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --text-dark: #2d3436;
+            --header-bg: linear-gradient(135deg, #4CAF50 0%, #2196F3 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: '微软雅黑', sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+
+        .main-nav {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 5%;
+            background: var(--header-bg);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.2);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            flex: 1;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 5%;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .profile-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #FF6B6B, #4ECDC4, #45B7D1, #FFA07A);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-header {
+            background: var(--header-bg);
+            padding: 3rem 2rem;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .avatar-frame {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            margin: 0 auto 1rem;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .avatar-frame:hover {
+            transform: scale(1.05);
+        }
+
+        .avatar-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-mbti {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .profile-body {
+            padding: 2rem;
+        }
+
+        .info-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title i {
+            color: var(--primary-color);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .info-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .info-item:hover {
+            background: #f0f0f0;
+            transform: translateX(5px);
+        }
+
+        .info-label {
+            color: #6c757d;
+            font-size: 0.85rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .info-value {
+            color: var(--text-dark);
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .interests-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .tag {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .tag:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+            border-color: var(--primary-color);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--header-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .feature-card h3 {
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .feature-card p {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3e8e41;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            .profile-header {
+                padding: 2rem 1rem;
+            }
+
+            .profile-body {
+                padding: 1rem;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="main-nav">
+        <div class="logo">云旅入乡野</div>
+        <ul class="nav-links">
+            <li><i class="fas fa-home"></i> <a href="/">首页</a></li>
+            <li><i class="fas fa-home"></i> <a href="111.html">民宿订购</a></li>
+            <li><i class="fas fa-shopping-basket"></i> <a href="112.html">农产品订购</a></li>
+            <li><i class="fas fa-newspaper"></i> <a href="/dynamic.html">动态</a></li>
+            <li><i class="fas fa-users"></i><a href="/story.html">关于我们</a></li>
+            <li><a href="/person.html"><i class="fas fa-user"></i>个人中心</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="avatar-frame">
+                    <img src="https://ts1.cn.mm.bing.net/th/id/R-C.87fd3b2591b525ff02654532b422ae1d?rik=V1D99MbyAj1uOg&riu=http%3a%2f%2fpic.imeitou.com%2fuploads%2fallimg%2f220930%2f8-220930123519.jpg&ehk=IyVq7g4lkq4%2fgcQta4njwYfeUPTmS6wMfazO2VP5fUM%3d&risl=&pid=ImgRaw&r=0" alt="头像">
+                </div>
+                <div class="profile-name">ALEX</div>
+                <div class="profile-mbti"><i class="fas fa-brain"></i> INTJ</div>
+            </div>
+
+            <div class="profile-body">
+                <div class="info-section">
+                    <h3 class="section-title"><i class="fas fa-user-circle"></i> 基本信息</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label"><i class="fas fa-user"></i> 昵称</div>
+                            <div class="info-value">ALEX</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label"><i class="fas fa-birthday-cake"></i> 年龄</div>
+                            <div class="info-value">25岁</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label"><i class="fas fa-venus-mars"></i> 性别</div>
+                            <div class="info-value">男</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label"><i class="fas fa-brain"></i> MBTI</div>
+                            <div class="info-value">INTJ</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h3 class="section-title"><i class="fas fa-heart"></i> 兴趣爱好</h3>
+                    <div class="interests-tags">
+                        <span class="tag"><i class="fas fa-plane"></i> 旅行</span>
+                        <span class="tag"><i class="fas fa-camera"></i> 摄影</span>
+                        <span class="tag"><i class="fas fa-book"></i> 阅读</span>
+                        <span class="tag"><i class="fas fa-hiking"></i> 冒险家</span>
+                        <span class="tag"><i class="fas fa-image"></i> 摄影达人</span>
+                        <span class="tag"><i class="fas fa-lightbulb"></i> 知识爱好者</span>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="findTravelMate()">
+                        <i class="fas fa-user-friends"></i> 找搭子
+                    </button>
+                </div>
+
+                <div class="info-section">
+                    <h3 class="section-title"><i class="fas fa-th-large"></i> 我的功能</h3>
+                    <div class="feature-grid">
+                        <div class="feature-card" onclick="window.location.href='/travel-record.html'">
+                            <div class="feature-icon">
+                                <i class="fas fa-map-marked-alt"></i>
+                            </div>
+                            <h3>旅行记录</h3>
+                            <p>记录你的每一次旅行</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <h3>旅行计划</h3>
+                            <p>规划你的下一次旅行</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-share-alt"></i>
+                            </div>
+                            <h3>旅行分享</h3>
+                            <p>分享你的旅行故事</p>
+                        </div>
+                        <div class="feature-card" onclick="window.location.href='/my-tree.html'">
+                            <div class="feature-icon">
+                                <i class="fas fa-tree"></i>
+                            </div>
+                            <h3>我的农场</h3>
+                            <p>我在乡间有棵树</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function findTravelMate() {
+            const travelMates = [
+                {
+                    name: "小红",
+                    age: 23,
+                    gender: "女",
+                    mbti: "ENFP",
+                    interests: "徒步、美食、历史"
+                },
+                {
+                    name: "小强",
+                    age: 28,
+                    gender: "男",
+                    mbti: "ESTJ",
+                    interests: "潜水、极限运动、科技"
+                }
+            ];
+
+            const randomMate = travelMates[Math.floor(Math.random() * travelMates.length)];
+            alert(`恭喜你找到搭子啦！\n姓名：${randomMate.name}\n性别：${randomMate.gender}\n年龄：${randomMate.age}\nMBTI：${randomMate.mbti}\n兴趣爱好：${randomMate.interests}`);
+        }
+    </script>
+</body>
+</html>

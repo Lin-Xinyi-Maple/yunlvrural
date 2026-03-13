@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>云旅入乡野 - 民宿预订</title>
+    <link rel="icon" href="/static/images/22.png" type="image/png">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --text-dark: #2d3436;
+            --header-bg: linear-gradient(135deg, #4CAF50 0%, #2196F3 100%);
+        }
+
+        /* 基础样式 */
+        body {
+            font-family: '微软雅黑', sans-serif;
+            margin: 0;
+            background: #f8f9fa;
+        }
+
+        /* 动态导航栏 */
+        .main-nav {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 5%;
+            background: var(--header-bg);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.2);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            flex: 1;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        /* 搜索表单 */
+        .search-container {
+            background: linear-gradient(135deg, #4CAF50 0%, #2196F3 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            padding: 2.5rem 3rem;
+            border-radius: 15px;
+            margin: 2rem auto;
+            width: 90%;
+            max-width: 1200px;
+            box-shadow: 0 10px 40px rgba(76, 175, 80, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .search-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.3; }
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .form-group label i {
+            font-size: 1rem;
+        }
+
+        .search-input {
+            padding: 1rem 1.2rem;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.95);
+            font-size: 1rem;
+            color: #333;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #fff;
+            background: #fff;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+
+        .search-input::placeholder {
+            color: #999;
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(238, 90, 36, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            align-self: flex-end;
+            height: fit-content;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(238, 90, 36, 0.5);
+        }
+
+        .search-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .error-message {
+            grid-column: 1 / -1;
+            color: #fff;
+            background: rgba(255,107,107,0.9);
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+        }
+
+        /* 主要内容区域 */
+        .container {
+            display: flex;
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* 筛选侧边栏 */
+        .sidebar {
+            width: 250px;
+            background: #f7f7f7;
+            padding: 1.5rem;
+            border-radius: 5px;
+            animation: slideInLeft 0.5s ease-in-out;
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+
+        .filter-section {
+            margin-bottom: 2rem;
+        }
+
+        .filter-title {
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .filter-checkbox,
+        .filter-radio {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .filter-checkbox label,
+        .filter-radio label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* 酒店列表 */
+        .hotel-list {
+            flex: 1;
+        }
+
+        .hotel-card {
+            display: flex;
+            gap: 2rem;
+            padding: 1.5rem;
+            background: white;
+            margin-bottom: 1.5rem;
+            border-radius: 5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .hotel-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .hotel-image {
+            width: 300px;
+            height: 200px;
+            border-radius: 5px;
+            object-fit: cover;
+        }
+
+        .hotel-info {
+            flex: 1;
+        }
+
+        .hotel-title {
+            font-size: 1.4rem;
+            color: #0071c2;
+            margin-bottom: 0.5rem;
+        }
+
+        .hotel-description {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .hotel-location {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .rating {
+            color: #febb02;
+            margin-bottom: 1rem;
+        }
+
+        .facilities {
+            display: flex;
+            gap: 1rem;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .price {
+            font-size: 1.8rem;
+            color: red;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .book-btn {
+            background: #0071c2;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 3px;
+            cursor: pointer;
+            float: right;
+            transition: background-color 0.3s;
+        }
+
+        .book-btn:hover {
+            background-color: #005ea2;
+        }
+
+        .error-message {
+            color: red;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="main-nav">
+        <div class="logo">云旅入乡野</div>
+        <ul class="nav-links">
+        <li><i class="fas fa-home"></i> <a href="/">首页</a></li>
+        <li><i class="fas fa-home"></i> <a href="111.html">民宿订购</a></li>
+        <li><i class="fas fa-shopping-basket"></i> <a href="112.html">农产品订购</a></li>
+        <li><i class="fas fa-newspaper"></i> <a href="/dynamic.html">动态</a></li>
+        <li><i class="fas fa-users"></i><a href="/story.html">关于我们</a></li>
+        <li><a href="/person.html"><i class="fas fa-user"></i>个人中心</a></li>
+        </ul>
+    </nav>
+
+    <!-- 搜索表单 -->
+    <div class="search-container">
+        <form class="search-form" id="searchForm">
+            <div class="form-group">
+                <label for="destination"><i class="fas fa-map-marker-alt"></i> 目的地</label>
+                <input type="text" id="destination" list="cities" class="search-input" placeholder="请选择城市或输入城市名">
+                <datalist id="cities">
+                   <option value="上海"></option>
+<option value="北京"></option>
+<option value="广州"></option>
+<option value="深圳"></option>
+<option value="成都"></option>
+<option value="杭州"></option>
+<option value="三亚"></option>
+<option value="南京"></option>
+<option value="重庆"></option>
+<option value="武汉"></option>
+<option value="西安"></option>
+<option value="郑州"></option>
+<option value="长沙"></option>
+<option value="福州"></option>
+<option value="厦门"></option>
+<option value="青岛"></option>
+<option value="大连"></option>
+<option value="昆明"></option>
+<option value="贵阳"></option>
+<option value="海口"></option>
+<option value="兰州"></option>
+<option value="西宁"></option>
+<option value="银川"></option>
+<option value="乌鲁木齐"></option>
+<option value="拉萨"></option>
+<option value="苏州"></option>
+<option value="无锡"></option>
+<option value="常州"></option>
+<option value="南通"></option>
+<option value="徐州"></option>
+<option value="淮安"></option>
+<option value="盐城"></option>
+<option value="扬州"></option>
+<option value="镇江"></option>
+<option value="泰州"></option>
+<option value="宿迁"></option>
+<option value="连云港"></option>
+<option value="绍兴"></option>
+<option value="湖州"></option>
+<option value="嘉兴"></option>
+<option value="金华"></option>
+<option value="温州"></option>
+<option value="丽水"></option>
+<option value="台州"></option>
+<option value="中山"></option>
+<option value="珠海"></option>
+<option value="汕头"></option>
+<option value="佛山"></option>
+<option value="江门"></option>
+<option value="湛江"></option>
+<option value="茂名"></option>
+<option value="肇庆"></option>
+<option value="惠州"></option>
+<option value="梅州"></option>
+<option value="汕尾"></option>
+<option value="河源"></option>
+<option value="阳江"></option>
+<option value="清远"></option>
+<option value="东莞"></option>
+<option value="中山"></option>
+<option value="南宁"></option>
+<option value="柳州"></option>
+<option value="桂林"></option>
+<option value="梧州"></option>
+<option value="北海"></option>
+<option value="防城港"></option>
+<option value="钦州"></option>
+<option value="贵港"></option>
+<option value="玉林"></option>
+<option value="百色"></option>
+<option value="贺州"></option>
+<option value="河池"></option>
+<option value="来宾"></option>
+<option value="崇左"></option>
+<option value="太原"></option>
+<option value="大同"></option>
+<option value="阳泉"></option>
+<option value="长治"></option>
+<option value="晋城"></option>
+<option value="朔州"></option>
+<option value="晋中"></option>
+<option value="运城"></option>
+<option value="忻州"></option>
+<option value="临汾"></option>
+<option value="吕梁"></option>
+<option value="济南"></option>
+<option value="青岛"></option>
+<option value="淄博"></option>
+<option value="枣庄"></option>
+<option value="东营"></option>
+<option value="烟台"></option>
+<option value="潍坊"></option>
+<option value="济宁"></option>
+<option value="泰安"></option>
+<option value="威海"></option>
+<option value="日照"></option>
+<option value="莱芜"></option>
+<option value="临沂"></option>
+<option value="德州"></option>
+<option value="聊城"></option>
+<option value="滨州"></option>
+<option value="菏泽"></option>
+                </datalist>
+            </div>
+            <div class="form-group">
+                <label for="checkInDate"><i class="fas fa-calendar-alt"></i> 入住时间</label>
+                <input type="date" id="checkInDate" class="search-input" required>
+            </div>
+            <div class="form-group">
+                <label for="checkOutDate"><i class="fas fa-calendar-check"></i> 退房时间</label>
+                <input type="date" id="checkOutDate" class="search-input" required>
+            </div>
+            <div class="form-group">
+                <label for="keywords"><i class="fas fa-search"></i> 关键词</label>
+                <input type="text" id="keywords" class="search-input" placeholder="请输入关键词">
+            </div>
+            <button class="search-btn" type="button" onclick="fetchHotels()">
+                <i class="fas fa-search"></i> 搜索
+            </button>
+        </form>
+    </div>
+
+    <!-- 主要内容区域 -->
+    <div class="container">
+        <!-- 筛选侧边栏 -->
+        <aside class="sidebar">
+            <div class="filter-section">
+                <div class="filter-title">评分</div>
+                <div class="filter-radio">
+                    <label><input type="radio" name="rating" value="5"> 5星</label>
+                </div>
+                <div class="filter-radio">
+                    <label><input type="radio" name="rating" value="4"> 4星及以上</label>
+                </div>
+                <div class="filter-radio">
+                    <label><input type="radio" name="rating" value="3"> 3星及以上</label>
+                </div>
+                <div class="filter-radio">
+                    <label><input type="radio" name="rating" value="2"> 2星及以上</label>
+                </div>
+                <div class="filter-radio">
+                    <label><input type="radio" name="rating" value="1"> 1星及以上</label>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">设施服务</div>
+                <div class="filter-checkbox">
+                    <input type="checkbox" id="wifi"> <label for="wifi">免费Wi-Fi</label>
+                </div>
+                <div class="filter-checkbox">
+                    <input type="checkbox" id="bath"> <label for="bath">浴缸</label>
+                </div>
+                <div class="filter-checkbox">
+                    <input type="checkbox" id="aircon"> <label for="aircon">空调</label>
+                </div>
+                <div class="filter-checkbox">
+                    <input type="checkbox" id="laundry"> <label for="laundry">洗衣机</label>
+                </div>
+                <div class="filter-checkbox">
+                    <input type="checkbox" id="parking"> <label for="parking">停车场</label>
+                </div>
+                <div class="filter-checkbox">
+                    <input type="checkbox" id="pool"> <label for="pool">游泳池</label>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">满意度</div>
+                <div class="filter-radio">
+                    <label><input type="radio" name="satisfaction" value="very-high"> 非常高</label>
+                </div>
+                <div class="filter-radio">
+                    <label><input type="radio" name="satisfaction" value="high"> 高</label>
+                </div>
+                <div class="filter-radio">
+                    <label><input type="radio" name="satisfaction" value="medium"> 中等</label>
+                </div>
+                <div class="filter-radio">
+                    <label><input type="radio" name="satisfaction" value="low"> 低</label>
+                </div>
+                <div class="filter-radio">
+                    <label><input type="radio" name="satisfaction" value="very-low"> 非常低</label>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 酒店列表 -->
+        <main class="hotel-list" id="hotelList"></main>
+    </div>
+
+    <script>
+        // 示例酒店数据 (JSON)
+        const hotelsData = [
+            {
+                image: "static/images/1.jpg",
+                name: "听山有缘民宿丽江店",
+                description: "地处丽江政治文化中心区域，紧邻丽江古城",
+                location: "云南省丽江市",
+                rating: 5,
+                facilities: ["免费Wi-Fi", "浴缸", "空调", "洗衣机", "停车场", "游泳池"],
+                price: 610,
+                type: "酒店",
+                satisfaction: "very-high",
+                keywords: "丽江,听山,有缘,民俗" ,// 添加的关键词字段
+                detailsUrl: "/222.html"  // 修改为本地文件路径
+            },
+            {
+                image: "static/images/4.jpg",
+                name: "漠河小城民宿",
+                description: "在寒冷中提供温馨舒适的居住环境，适合家庭和情侣入住。",
+                location: "黑龙江省漠河市",
+                rating: 4.4,
+                facilities: ["免费Wi-Fi", "浴缸", "空调", "洗衣机"],
+                price: 617,
+                type: "民宿",
+                satisfaction: "high",
+                keywords: "漠河,小城,民宿" ,// 添加的关键词字段
+                 detailsUrl: "/222.html"  // 修改为本地文件路径
+            },
+            {
+                image: "static/images/3.jpg",
+                name: "福建山庄民宿",
+                description: "远离城市喧嚣，享受大自然的美好时光。",
+                location: "福建省南平市",
+                rating: 4.6,
+                facilities: ["免费Wi-Fi", "浴缸", "空调", "游泳池"],
+                price: 306,
+                type: "度假村",
+                satisfaction: "medium",
+                keywords: "福建,山庄,民宿" ,// 添加的关键词字段
+                 detailsUrl: "/222.html"  // 修改为本地文件路径
+            },
+            {
+                image: "static/images/9.jpg",
+                name: "好灶头农家乐",
+                description: "闹中取静，人间烟火气",
+                location: "浙江省舟山市",
+                rating: 5,
+                facilities: ["免费Wi-Fi", "浴缸", "空调", "游泳池"],
+                price: 480,
+                type: "别墅区",
+                satisfaction: "very-high",
+                keywords: "好灶头,农家乐,美食" ,// 添加的关键词字段
+                 detailsUrl: "/222.html"  // 修改为本地文件路径
+            }
+        ];
+
+        function fetchHotels() {
+            const destination = document.getElementById('destination').value.toLowerCase();
+            const checkInDate = document.getElementById('checkInDate').value;
+            const checkOutDate = document.getElementById('checkOutDate').value;
+            const keywords = document.getElementById('keywords').value.toLowerCase();
+            const rating = document.querySelector('input[name="rating"]:checked')?.value || '';
+            const wifi = document.getElementById('wifi').checked;
+            const bath = document.getElementById('bath').checked;
+            const aircon = document.getElementById('aircon').checked;
+            const laundry = document.getElementById('laundry').checked;
+            const parking = document.getElementById('parking').checked;
+            const pool = document.getElementById('pool').checked;
+            const satisfaction = document.querySelector('input[name="satisfaction"]:checked')?.value || '';
+
+            if (checkInDate && checkOutDate) {
+                const checkIn = new Date(checkInDate);
+                const checkOut = new Date(checkOutDate);
+                if (checkIn >= checkOut) {
+                    document.getElementById('dateError').textContent = '入住时间应在退房时间之前';
+                    return;
+                } else {
+                    document.getElementById('dateError').textContent = '';
+                }
+            }
+
+            const filters = {
+                destination,
+                checkInDate,
+                checkOutDate,
+                keywords,
+                rating,
+                facilities: {
+                    wifi,
+                    bath,
+                    aircon,
+                    laundry,
+                    parking,
+                    pool
+                },
+                satisfaction
+            };
+
+            // 过滤并显示酒店
+            const filteredHotels = hotelsData.filter(hotel => {
+                let match = true;
+
+                // 目的地过滤
+                if (destination && !hotel.location.toLowerCase().includes(destination)) {
+                    match = false;
+                }
+
+                // 关键词过滤
+                if (keywords && (!hotel.keywords.toLowerCase().includes(keywords) && !hotel.description.toLowerCase().includes(keywords))) {
+                    match = false;
+                }
+
+                // 评分过滤
+                if (rating && hotel.rating < parseInt(rating)) {
+                    match = false;
+                }
+
+                // 设施过滤
+                if (match && (wifi && !hotel.facilities.includes("免费Wi-Fi") ||
+                              bath && !hotel.facilities.includes("浴缸") ||
+                              aircon && !hotel.facilities.includes("空调") ||
+                              laundry && !hotel.facilities.includes("洗衣机") ||
+                              parking && !hotel.facilities.includes("停车场") ||
+                              pool && !hotel.facilities.includes("游泳池"))) {
+                    match = false;
+                }
+
+                // 满意度过滤
+                if (satisfaction && hotel.satisfaction !== satisfaction) {
+                    match = false;
+                }
+
+                return match;
+            });
+
+            const hotelList = document.getElementById('hotelList');
+            hotelList.innerHTML = ''; // 清空现有内容
+
+            filteredHotels.forEach(hotel => {
+                const card = `
+                    <div class="hotel-card">
+                        <img src="${hotel.image}" alt="酒店图片" class="hotel-image">
+                        <div class="hotel-info">
+                             <h2 class="hotel-title"><a href="${hotel.detailsUrl || '#'}">${hotel.name}</a></h2>  <!-- 修改这里 -->
+                            <p class="hotel-description">${hotel.description}</p>
+                            <div class="hotel-location">${hotel.location}</div>
+                            <div class="rating">
+                                ${Array.from({ length: hotel.rating }, (_, i) => `<i class="fas fa-star"></i>`).join('')}
+                                ${Array.from({ length: 5 - hotel.rating }, () => `<i class="far fa-star"></i>`).join('')}
+                            </div>
+                            <div class="facilities">
+                                ${hotel.facilities.map(facility => `<span><i class="fas fa-check"></i> ${facility}</span>`).join('')}
+                            </div>
+                            <div class="price">¥${hotel.price}</div>
+                            <button class="book-btn">立即预订</button>
+                        </div>
+                    </div>
+                `;
+                hotelList.insertAdjacentHTML('beforeend', card);
+            });
+        }
+
+        // 初始化页面加载时显示所有酒店
+        window.onload = function() {
+            fetchHotels();
+        };
+    </script>
+</body>
+</html>

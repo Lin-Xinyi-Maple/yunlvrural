@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI监管分析报告</title>
+    <link rel="icon" href="/static/images/22.png" type="image/png">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --danger-color: #f44336;
+            --warning-color: #ff9800;
+            --success-color: #4caf50;
+            --text-dark: #2d3436;
+            --header-bg: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: '微软雅黑', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: var(--header-bg);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #4caf50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .product-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .product-info h3 {
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .info-item {
+            display: flex;
+            margin-bottom: 10px;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #666;
+            width: 100px;
+            flex-shrink: 0;
+        }
+
+        .info-value {
+            color: var(--text-dark);
+        }
+
+        .analysis-result {
+            display: none;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4caf50;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .result-card.danger {
+            border-left-color: var(--danger-color);
+            background: #fff5f5;
+        }
+
+        .result-card.warning {
+            border-left-color: var(--warning-color);
+            background: #fffaf0;
+        }
+
+        .result-card.success {
+            border-left-color: var(--success-color);
+            background: #f0fff4;
+        }
+
+        .result-card h4 {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .result-card h4 i {
+            margin-right: 10px;
+            font-size: 1.3rem;
+        }
+
+        .result-card.danger h4 i {
+            color: var(--danger-color);
+        }
+
+        .result-card.warning h4 i {
+            color: var(--warning-color);
+        }
+
+        .result-card.success h4 i {
+            color: var(--success-color);
+        }
+
+        .result-content {
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .result-content ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .result-content li {
+            margin-bottom: 8px;
+        }
+
+        .score-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .score-circle.danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        }
+
+        .score-circle.warning {
+            background: linear-gradient(135deg, #ffa726 0%, #fb8c00 100%);
+        }
+
+        .score-circle.success {
+            background: linear-gradient(135deg, #66bb6a 0%, #43a047 100%);
+        }
+
+        .score-number {
+            font-size: 3rem;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .btn-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.6);
+        }
+
+        .error-message {
+            background: #fff5f5;
+            border: 1px solid #ffcdd2;
+            color: #c62828;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+        }
+
+        .error-message i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-shield-alt"></i> AI监管分析报告</h1>
+            <p>基于DeepSeek AI的智能商品监管分析系统</p>
+        </div>
+
+        <div class="content">
+            <div class="product-info" id="product-info">
+                <h3><i class="fas fa-box"></i> 基本信息</h3>
+                <div id="product-details"></div>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>正在进行AI智能分析，请稍候...</p>
+            </div>
+
+            <div class="error-message" id="error-message">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p>分析过程中出现错误，请稍后重试</p>
+            </div>
+
+            <div class="analysis-result" id="analysis-result">
+                <div class="score-display">
+                    <div class="score-circle" id="score-circle">
+                        <div class="score-number" id="score-number">--</div>
+                        <div class="score-label">合规评分</div>
+                    </div>
+                </div>
+
+                <div id="analysis-cards"></div>
+
+                <div class="btn-container">
+                    <button class="back-btn" onclick="window.history.back()">
+                        <i class="fas fa-arrow-left"></i> 返回商品详情
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const analysisData = JSON.parse(localStorage.getItem('analysisData'));
+        
+        if (!analysisData) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('error-message').style.display = 'block';
+            document.getElementById('product-info').style.display = 'none';
+        } else {
+            const priceCurrent = analysisData.price && analysisData.price.current ? analysisData.price.current : 0;
+            const priceOriginal = analysisData.price && analysisData.price.original ? analysisData.price.original : 0;
+            
+            document.getElementById('product-details').innerHTML = `
+                <div class="info-item">
+                    <span class="info-label">名称：</span>
+                    <span class="info-value">${analysisData.name || '未知'}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">当前价格：</span>
+                    <span class="info-value">¥${priceCurrent}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">原价：</span>
+                    <span class="info-value">¥${priceOriginal}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">产地：</span>
+                    <span class="info-value">${analysisData.origin || '未知'}</span>
+                </div>
+            `;
+
+            fetch('/api/analyze', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(analysisData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('网络响应异常');
+                }
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('analysis-result').style.display = 'block';
+                
+                if (data.error) {
+                    console.error('API Error:', data.error);
+                    const cardsContainer = document.getElementById('analysis-cards');
+                    cardsContainer.innerHTML = `
+                        <div class="result-card warning">
+                            <h4><i class="fas fa-exclamation-triangle"></i> 分析提示</h4>
+                            <div class="result-content">
+                                <p>AI分析服务暂时不可用，已使用本地规则进行初步分析。</p>
+                                <p>错误信息: ${data.error}</p>
+                            </div>
+                        </div>
+                    `;
+                    
+                    if (data.score) {
+                        const scoreCircle = document.getElementById('score-circle');
+                        const scoreNumber = document.getElementById('score-number');
+                        scoreNumber.textContent = data.score;
+                        
+                        if (data.score >= 80) {
+                            scoreCircle.className = 'score-circle success';
+                        } else if (data.score >= 60) {
+                            scoreCircle.className = 'score-circle warning';
+                        } else {
+                            scoreCircle.className = 'score-circle danger';
+                        }
+                    }
+                    return;
+                }
+
+                const score = data.score || 75;
+                const scoreCircle = document.getElementById('score-circle');
+                const scoreNumber = document.getElementById('score-number');
+                
+                scoreNumber.textContent = score;
+                
+                if (score >= 80) {
+                    scoreCircle.className = 'score-circle success';
+                } else if (score >= 60) {
+                    scoreCircle.className = 'score-circle warning';
+                } else {
+                    scoreCircle.className = 'score-circle danger';
+                }
+
+                const cardsContainer = document.getElementById('analysis-cards');
+                cardsContainer.innerHTML = '';
+
+                if (data.issues && data.issues.length > 0) {
+                    data.issues.forEach(issue => {
+                        const cardClass = issue.level === 'danger' ? 'danger' : 
+                                         issue.level === 'warning' ? 'warning' : 'success';
+                        const icon = issue.level === 'danger' ? 'exclamation-circle' : 
+                                    issue.level === 'warning' ? 'exclamation-triangle' : 'check-circle';
+                        
+                        const card = document.createElement('div');
+                        card.className = `result-card ${cardClass}`;
+                        card.innerHTML = `
+                            <h4><i class="fas fa-${icon}"></i> ${issue.title}</h4>
+                            <div class="result-content">${issue.content}</div>
+                        `;
+                        cardsContainer.appendChild(card);
+                    });
+                } else {
+                    const card = document.createElement('div');
+                    card.className = 'result-card success';
+                    card.innerHTML = `
+                        <h4><i class="fas fa-check-circle"></i> 合规性良好</h4>
+                        <div class="result-content">
+                            <p>该商品宣传内容基本符合规范，未发现明显的虚假宣传或扰乱市场的迹象。</p>
+                        </div>
+                    `;
+                    cardsContainer.appendChild(card);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error-message').style.display = 'block';
+            });
+        }
+    </script>
+</body>
+</html>
